@@ -1,4 +1,5 @@
 import shutil
+import sys
 from pathlib import Path
 
 from markdown import extract_title, markdown_to_html_node
@@ -6,7 +7,7 @@ from textnode import TextNode, TextType
 
 ROOT = Path(__file__).parent.parent
 STATIC_DIR = ROOT.joinpath("static")
-PUBLIC_DIR = ROOT.joinpath("public")
+PUBLIC_DIR = ROOT.joinpath("docs")
 
 
 def read_file(file_path: str | Path):
@@ -30,7 +31,7 @@ def copy_static():
     shutil.copytree(STATIC_DIR, PUBLIC_DIR, dirs_exist_ok=True)
 
 
-def generage_page(from_path, template_path, dest_path):
+def generage_page(from_path, template_path, dest_path, base_path):
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
     markdown = read_file(from_path)
@@ -39,11 +40,13 @@ def generage_page(from_path, template_path, dest_path):
     title = extract_title(markdown)
     template = template.replace("{{ Title }}", title)
     template = template.replace("{{ Content }}", html)
+    template = template.replace('href="/', f'href="{base_path}')
+    template = template.replace('src="/', f'src="{base_path}')
     write_file(dest_path, template)
 
 
 def generate_pages_recursive(
-    dir_path_content: Path, template_path: Path, dest_dir_path: Path
+    dir_path_content: Path, template_path: Path, dest_dir_path: Path, base_path: Path
 ):
     for path, dirs, files in dir_path_content.walk():
         for _file in files:
@@ -57,19 +60,23 @@ def generate_pages_recursive(
                 source_path,
                 template_path,
                 dest_path.joinpath(_file).with_suffix(".html"),
+                base_path,
             )
 
 
 def main():
+    base_path = "/"
+    if len(sys.argv) > 1:
+        base_path = sys.argv[1]
+
+    base_path = Path(base_path)
     copy_static()
-    from_path = ROOT.joinpath("content/index.md")
     template_html = ROOT.joinpath("template.html")
-    dest_path = PUBLIC_DIR.joinpath("index.html")
     # generage_page(from_path, template_html, dest_path)
 
     content_path = ROOT.joinpath("content")
     dest_path = PUBLIC_DIR
-    generate_pages_recursive(content_path, template_html, dest_path)
+    generate_pages_recursive(content_path, template_html, dest_path, base_path)
 
 
 if __name__ == "__main__":
