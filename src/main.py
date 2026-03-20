@@ -32,7 +32,9 @@ def copy_static():
 
 
 def generage_page(from_path, template_path, dest_path, base_path):
-    print(f"Generating page from {from_path} to {dest_path} using {template_path}")
+    print(
+        f"Generating page from {from_path} to {dest_path} using {template_path} under {base_path}"
+    )
 
     markdown = read_file(from_path)
     template = read_file(template_path)
@@ -69,7 +71,7 @@ def main():
     if len(sys.argv) > 1:
         base_path = sys.argv[1]
 
-    base_path = Path(base_path)
+    # base_path = Path(base_path)
     copy_static()
     template_html = ROOT.joinpath("template.html")
     # generage_page(from_path, template_html, dest_path)
